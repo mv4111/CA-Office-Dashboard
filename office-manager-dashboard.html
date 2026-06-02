@@ -1,0 +1,1983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Office Manager — Professional Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface2: #f8f9fa;
+    --border: #e8eaed;
+    --border2: #d1d5db;
+    --text: #111827;
+    --text2: #6b7280;
+    --text3: #9ca3af;
+    --accent: #0d1f3c;
+    --accent-light: #1e3a5f;
+    --teal: #0d9488;
+    --teal-light: #e6faf8;
+    --red: #dc2626;
+    --red-light: #fef2f2;
+    --amber: #d97706;
+    --amber-light: #fffbeb;
+    --green: #16a34a;
+    --green-light: #f0fdf4;
+    --blue: #2563eb;
+    --blue-light: #eff6ff;
+    --sidebar-w: 240px;
+    --header-h: 60px;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 6px rgba(0,0,0,0.04);
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ─── Overlay ─── */
+  #overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 40;
+    backdrop-filter: blur(2px);
+  }
+  #overlay.active { display: block; }
+
+  /* ─── Sidebar ─── */
+  #sidebar {
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    width: var(--sidebar-w);
+    background: var(--accent);
+    display: flex;
+    flex-direction: column;
+    z-index: 50;
+    transition: transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .sidebar-logo {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .sidebar-logo h1 {
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.2px;
+  }
+  .sidebar-logo span {
+    color: rgba(255,255,255,0.45);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 2px;
+  }
+
+  .sidebar-nav {
+    flex: 1;
+    padding: 12px 8px;
+    overflow-y: auto;
+  }
+
+  .nav-label {
+    color: rgba(255,255,255,0.3);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 8px 12px 4px;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: rgba(255,255,255,0.65);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 14px;
+    font-weight: 400;
+    user-select: none;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+  .nav-item i { font-size: 18px; flex-shrink: 0; }
+  .nav-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .nav-item.active { background: rgba(255,255,255,0.12); color: #fff; font-weight: 500; }
+  .nav-item .badge {
+    margin-left: auto;
+    background: var(--red);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 10px;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  .sidebar-footer {
+    padding: 12px 8px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* ─── Header ─── */
+  #header {
+    position: fixed;
+    top: 0;
+    left: var(--sidebar-w);
+    right: 0;
+    height: var(--header-h);
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 20px;
+    z-index: 30;
+    box-shadow: var(--shadow);
+  }
+
+  .hamburger {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    background: none;
+    color: var(--text);
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .search-bar {
+    flex: 1;
+    max-width: 400px;
+    position: relative;
+  }
+  .search-bar i {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text3);
+    font-size: 16px;
+  }
+  .search-bar input {
+    width: 100%;
+    height: 36px;
+    padding: 0 12px 0 34px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .search-bar input:focus { border-color: var(--accent-light); background: #fff; }
+  .search-bar input::placeholder { color: var(--text3); }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .icon-btn {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: none;
+    color: var(--text2);
+    font-size: 18px;
+    transition: all 0.15s;
+  }
+  .icon-btn:hover { background: var(--bg); color: var(--text); }
+  .icon-btn .dot {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 7px; height: 7px;
+    background: var(--red);
+    border-radius: 50%;
+    border: 1.5px solid #fff;
+  }
+
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px 4px 4px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    cursor: pointer;
+    background: none;
+    transition: all 0.15s;
+  }
+  .user-pill:hover { background: var(--bg); }
+  .avatar {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .avatar.sm { width: 24px; height: 24px; font-size: 9px; }
+  .avatar.teal { background: var(--teal); }
+  .avatar.blue { background: var(--blue); }
+  .avatar.amber { background: var(--amber); }
+  .avatar.green { background: var(--green); }
+  .avatar.red { background: var(--red); }
+  .user-pill-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .user-pill-role {
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  /* ─── Main ─── */
+  #main {
+    margin-left: var(--sidebar-w);
+    margin-top: var(--header-h);
+    min-height: calc(100vh - var(--header-h));
+  }
+
+  .page { display: none; animation: fadeIn 0.2s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .page-inner { padding: 24px 24px 40px; }
+
+  /* ─── Alert Banner ─── */
+  .alert-banner {
+    background: #fffbeb;
+    border-bottom: 1px solid #fed7aa;
+    padding: 10px 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #92400e;
+  }
+  .alert-banner i { color: var(--amber); font-size: 16px; flex-shrink: 0; }
+  .alert-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text3);
+    font-size: 16px;
+    padding: 2px;
+  }
+
+  /* ─── Page Header ─── */
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .page-title { font-size: 22px; font-weight: 600; letter-spacing: -0.4px; }
+  .breadcrumb {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 4px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .breadcrumb span { color: var(--text2); }
+
+  /* ─── Buttons ─── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-light); }
+  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border2); }
+  .btn-outline:hover { background: var(--bg); }
+  .btn-teal { background: var(--teal); color: #fff; }
+  .btn-teal:hover { background: #0f766e; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* ─── Stat Cards ─── */
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-size: 28px;
+    font-weight: 600;
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 3px 7px;
+    border-radius: 20px;
+  }
+  .tag-red { background: var(--red-light); color: var(--red); }
+  .tag-green { background: var(--green-light); color: var(--green); }
+  .tag-amber { background: var(--amber-light); color: var(--amber); }
+  .tag-blue { background: var(--blue-light); color: var(--blue); }
+
+  .stat-avatars { display: flex; gap: -4px; }
+  .stat-avatars .avatar { margin-right: -6px; border: 2px solid #fff; }
+
+  /* ─── Cards ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .card-title { font-size: 15px; font-weight: 600; }
+  .card-body { padding: 16px 20px; }
+
+  /* ─── Dashboard grid ─── */
+  .dash-grid {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 16px;
+  }
+  .dash-left { display: flex; flex-direction: column; gap: 16px; }
+  .dash-right { display: flex; flex-direction: column; gap: 16px; }
+
+  /* ─── Tasks ─── */
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .task-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .task-cb {
+    width: 16px; height: 16px;
+    border: 2px solid var(--border2);
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    cursor: pointer;
+    appearance: none;
+    transition: all 0.15s;
+  }
+  .task-cb:checked { background: var(--teal); border-color: var(--teal); }
+  .task-info { flex: 1; }
+  .task-name { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .task-meta { font-size: 11px; color: var(--text3); }
+  .priority-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    letter-spacing: 0.3px;
+  }
+  .p-critical { background: #fee2e2; color: #b91c1c; }
+  .p-medium { background: #dbeafe; color: #1d4ed8; }
+  .p-low { background: #f3f4f6; color: #6b7280; }
+
+  /* ─── Live Calc ─── */
+  .calc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 12px;
+    align-items: end;
+  }
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+  .form-control {
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .form-control:focus { border-color: var(--teal); }
+  select.form-control { cursor: pointer; }
+  .total-box {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 8px;
+    padding: 8px 16px;
+    text-align: center;
+    min-width: 130px;
+  }
+  .total-box .total-label { font-size: 10px; opacity: 0.6; text-transform: uppercase; letter-spacing: 0.5px; }
+  .total-box .total-val { font-size: 20px; font-weight: 600; font-family: 'DM Mono', monospace; }
+
+  /* ─── Quick Notes ─── */
+  .notes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .note-card {
+    border-radius: var(--radius);
+    padding: 14px;
+    border-left: 3px solid;
+  }
+  .note-amber { background: #fffbeb; border-color: var(--amber); }
+  .note-blue { background: var(--blue-light); border-color: var(--blue); }
+  .note-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+  .note-text { font-size: 12px; color: var(--text2); line-height: 1.6; }
+  .note-time { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 8px; }
+  .note-amber .note-time { color: var(--amber); }
+  .note-blue .note-time { color: var(--blue); }
+
+  /* ─── Calendar ─── */
+  .mini-cal { font-size: 13px; }
+  .cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .cal-title { font-size: 15px; font-weight: 600; }
+  .cal-nav { background: none; border: none; cursor: pointer; color: var(--text2); font-size: 18px; padding: 2px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 2px; text-align: center; }
+  .cal-day-name { font-size: 10px; color: var(--text3); font-weight: 500; padding: 4px 0; }
+  .cal-day {
+    padding: 5px 2px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.1s;
+  }
+  .cal-day:hover { background: var(--bg); color: var(--text); }
+  .cal-day.today { background: var(--teal); color: #fff; font-weight: 600; }
+  .cal-day.has-event { position: relative; }
+  .cal-day.has-event::after {
+    content: '';
+    position: absolute;
+    bottom: 2px; left: 50%; transform: translateX(-50%);
+    width: 4px; height: 4px;
+    background: var(--red);
+    border-radius: 50%;
+  }
+  .cal-day.muted { color: var(--text3); }
+
+  .deadlines { margin-top: 16px; }
+  .deadline-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 8px;
+  }
+  .deadline-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .deadline-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .deadline-item .d-name { font-weight: 500; margin-bottom: 1px; }
+  .deadline-item .d-time { color: var(--text3); font-size: 11px; }
+
+  /* ─── Team Metrics ─── */
+  .metric-bar { margin-bottom: 12px; }
+  .metric-row { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 12px; }
+  .metric-track { background: var(--bg); border-radius: 4px; height: 6px; overflow: hidden; }
+  .metric-fill { height: 100%; border-radius: 4px; background: var(--teal); transition: width 0.5s ease; }
+  .bar-chart { display: flex; align-items: flex-end; gap: 6px; height: 70px; margin-top: 12px; }
+  .bar { flex: 1; background: var(--accent); border-radius: 3px 3px 0 0; opacity: 0.3; transition: opacity 0.15s; }
+  .bar:hover, .bar.active { opacity: 1; }
+  .bar-label { font-size: 9px; color: var(--text3); text-align: center; margin-top: 4px; }
+
+  /* ─── Recent Actions ─── */
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 12px;
+  }
+  .action-icon {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 13px;
+  }
+  .action-icon.sys { background: var(--blue-light); color: var(--blue); }
+  .action-icon.usr { background: var(--green-light); color: var(--green); }
+  .action-icon.err { background: var(--red-light); color: var(--red); }
+  .action-text { flex: 1; line-height: 1.4; }
+  .action-link { color: var(--teal); text-decoration: none; font-weight: 500; }
+  .action-time { font-size: 10px; color: var(--text3); white-space: nowrap; }
+
+  /* ─── Quick Links ─── */
+  .ql-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .ql-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 8px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    text-align: center;
+  }
+  .ql-item:hover { background: #fff; color: var(--text); box-shadow: var(--shadow); border-color: var(--border2); }
+  .ql-item i { font-size: 22px; color: var(--accent); }
+
+  /* ─── Invoices ─── */
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .filter-pill {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text2);
+    transition: all 0.15s;
+  }
+  .filter-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .filter-pill:hover:not(.active) { background: var(--bg); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    padding: 10px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--text3);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--bg); }
+  .cb-col { width: 40px; }
+  input[type=checkbox] { width: 15px; height: 15px; cursor: pointer; accent-color: var(--teal); }
+
+  .client-cell { display: flex; align-items: center; gap: 10px; }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .status-dot { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+  .s-paid { background: var(--green-light); color: var(--green); }
+  .s-paid .status-dot { background: var(--green); }
+  .s-unpaid { background: var(--blue-light); color: var(--blue); }
+  .s-unpaid .status-dot { background: var(--blue); }
+  .s-overdue { background: var(--red-light); color: var(--red); }
+  .s-overdue .status-dot { background: var(--red); }
+
+  .amount-cell { font-family: 'DM Mono', monospace; font-weight: 500; }
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text2);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pag-btns { display: flex; gap: 4px; }
+  .pag-btn {
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    transition: all 0.1s;
+  }
+  .pag-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .pag-btn:hover:not(.active) { background: var(--bg); }
+
+  /* ─── Create Invoice ─── */
+  .invoice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+  .section-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .section-body { padding: 20px; }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group:last-child { margin-bottom: 0; }
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 5px;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  textarea.form-control {
+    height: auto;
+    min-height: 80px;
+    padding: 8px 10px;
+    resize: vertical;
+  }
+
+  .line-items-table th { background: var(--bg); }
+  .line-items-table td { padding: 10px 12px; }
+  .li-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    padding: 4px;
+    border-radius: 4px;
+  }
+  .li-input:focus { background: var(--blue-light); }
+
+  .summary-box { padding: 20px; }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 13px;
+  }
+  .summary-row.total {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 2px solid var(--border);
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .discount-input-wrap { display: flex; align-items: center; gap: 4px; }
+  .discount-input-wrap input {
+    width: 50px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 3px 6px;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    outline: none;
+    text-align: center;
+  }
+  .upload-zone {
+    border: 2px dashed var(--border2);
+    border-radius: 10px;
+    padding: 24px;
+    text-align: center;
+    color: var(--text3);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .upload-zone:hover { border-color: var(--teal); color: var(--teal); background: var(--teal-light); }
+  .upload-zone i { font-size: 28px; margin-bottom: 8px; }
+
+  /* ─── Reports (stub) ─── */
+  .report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .report-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .report-card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .report-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 12px; }
+  .report-name { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .report-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+
+  /* ─── Clients ─── */
+  .client-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  .client-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .client-card:hover { box-shadow: var(--shadow-md); border-color: var(--border2); }
+  .client-card-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .client-card-info h3 { font-size: 14px; font-weight: 600; }
+  .client-card-info p { font-size: 12px; color: var(--text2); }
+  .client-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .client-stat { background: var(--bg); border-radius: 6px; padding: 8px 10px; }
+  .client-stat-val { font-size: 15px; font-weight: 600; font-family: 'DM Mono', monospace; }
+  .client-stat-key { font-size: 10px; color: var(--text3); margin-top: 1px; }
+
+  /* ─── Settings ─── */
+  .settings-layout { display: grid; grid-template-columns: 200px 1fr; gap: 20px; align-items: start; }
+  .settings-nav { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .settings-nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 16px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text2);
+    border-left: 3px solid transparent;
+    transition: all 0.1s;
+  }
+  .settings-nav-item:hover { background: var(--bg); color: var(--text); }
+  .settings-nav-item.active { background: var(--bg); color: var(--text); font-weight: 500; border-left-color: var(--teal); }
+  .settings-nav-item i { font-size: 16px; }
+  .settings-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; }
+  .settings-section h2 { font-size: 16px; font-weight: 600; margin-bottom: 20px; }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--border); }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-info h4 { font-size: 13px; font-weight: 500; }
+  .toggle-info p { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .toggle { position: relative; width: 36px; height: 20px; }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-track {
+    position: absolute; inset: 0;
+    background: var(--border2);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .toggle-track::before {
+    content: '';
+    position: absolute;
+    width: 14px; height: 14px;
+    background: #fff;
+    border-radius: 50%;
+    top: 3px; left: 3px;
+    transition: 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  .toggle input:checked + .toggle-track { background: var(--teal); }
+  .toggle input:checked + .toggle-track::before { transform: translateX(16px); }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 900px) {
+    :root { --sidebar-w: 0px; }
+    #sidebar { transform: translateX(-240px); width: 240px; }
+    #sidebar.open { transform: translateX(0); }
+    #header { left: 0; }
+    .hamburger { display: flex; }
+    .dash-grid { grid-template-columns: 1fr; }
+    .invoice-grid { grid-template-columns: 1fr; }
+    .settings-layout { grid-template-columns: 1fr; }
+    .calc-grid { grid-template-columns: 1fr 1fr; }
+    .notes-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .page-inner { padding: 16px 14px 40px; }
+    .stat-grid { grid-template-columns: 1fr 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .ql-grid { grid-template-columns: repeat(2, 1fr); }
+    .calc-grid { grid-template-columns: 1fr; }
+    .client-grid { grid-template-columns: 1fr; }
+    .user-pill-role { display: none; }
+    .header-right .icon-btn:first-child { display: none; }
+  }
+
+  /* ─── Toast ─── */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--accent);
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow-md);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
+    pointer-events: none;
+    max-width: 320px;
+  }
+  #toast.show { transform: none; opacity: 1; }
+</style>
+</head>
+<body>
+
+<div id="overlay" onclick="closeSidebar()"></div>
+<div id="toast"><i class="ti ti-check"></i><span id="toast-msg"></span></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <h1>Office Manager</h1>
+    <span>Professional Suite</span>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-label">Main</div>
+    <button class="nav-item active" onclick="navigate('dashboard', this)">
+      <i class="ti ti-layout-dashboard"></i> Dashboard
+      <span class="badge" style="background:rgba(255,255,255,0.18);color:#fff;">12</span>
+    </button>
+    <button class="nav-item" onclick="navigate('invoices', this)">
+      <i class="ti ti-receipt"></i> Invoices
+    </button>
+    <button class="nav-item" onclick="navigate('create-invoice', this)">
+      <i class="ti ti-circle-plus"></i> Create Invoice
+    </button>
+    <button class="nav-item" onclick="navigate('clients', this)">
+      <i class="ti ti-users"></i> Clients
+    </button>
+    <div class="nav-label" style="margin-top:8px;">Analytics</div>
+    <button class="nav-item" onclick="navigate('reports', this)">
+      <i class="ti ti-chart-bar"></i> Reports
+    </button>
+    <div class="nav-label" style="margin-top:8px;">System</div>
+    <button class="nav-item" onclick="navigate('settings', this)">
+      <i class="ti ti-settings"></i> Settings
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="nav-item" onclick="navigate('profile', this)">
+      <i class="ti ti-user-circle"></i> Profile
+    </button>
+  </div>
+</aside>
+
+<!-- HEADER -->
+<header id="header">
+  <button class="hamburger" onclick="toggleSidebar()" aria-label="Toggle menu">
+    <i class="ti ti-menu-2"></i>
+  </button>
+  <div class="search-bar">
+    <i class="ti ti-search"></i>
+    <input type="text" id="global-search" placeholder="Search clients, invoices, tasks...">
+  </div>
+  <div class="header-right">
+    <button class="icon-btn" onclick="showToast('No new notifications')">
+      <i class="ti ti-bell"></i>
+      <span class="dot"></span>
+    </button>
+    <button class="user-pill" onclick="navigate('profile', null)">
+      <div class="avatar" style="background:#0d9488">CA</div>
+      <div>
+        <div class="user-pill-name">CA Roberts</div>
+        <div class="user-pill-role" style="font-size:10px;color:var(--text2);">Senior Auditor</div>
+      </div>
+    </button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<main id="main">
+
+  <!-- DASHBOARD PAGE -->
+  <div id="page-dashboard" class="page active">
+    <div class="alert-banner" id="alert-banner">
+      <i class="ti ti-alert-triangle"></i>
+      <span>System Alert: TDS Filings for Q4 are due in 48 hours. Please verify all pending vouchers.</span>
+      <button class="alert-close" onclick="document.getElementById('alert-banner').style.display='none'">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+    <div class="page-inner">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb"><span>Dashboard</span></div>
+          <h1 class="page-title">Dashboard</h1>
+        </div>
+        <button class="btn btn-primary" onclick="navigate('create-invoice', document.querySelector('[data-page=create-invoice]'))">
+          <i class="ti ti-plus"></i> New Invoice
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Pending Filings</div>
+          <div class="stat-value">12</div>
+          <span class="stat-tag tag-red"><i class="ti ti-trending-up" style="font-size:11px"></i> High</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Payments Received</div>
+          <div class="stat-value">₹4.82k</div>
+          <span class="stat-tag tag-green"><i class="ti ti-trending-up" style="font-size:11px"></i> +12%</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Overdue Tasks</div>
+          <div class="stat-value" style="color:var(--red)">3</div>
+          <span class="stat-tag tag-red"><i class="ti ti-alert-circle" style="font-size:11px"></i> Action Needed</span>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Clients</div>
+          <div class="stat-value">28</div>
+          <div style="display:flex;align-items:center;gap:6px;margin-top:4px">
+            <div style="display:flex">
+              <div class="avatar sm teal" style="border:2px solid #fff">GL</div>
+              <div class="avatar sm blue" style="border:2px solid #fff;margin-left:-6px">SC</div>
+              <div class="avatar sm amber" style="border:2px solid #fff;margin-left:-6px">TX</div>
+            </div>
+            <span style="font-size:11px;color:var(--text3)">+25 more</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="dash-left">
+
+          <!-- Tasks -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">My Tasks</div>
+              <button class="btn btn-primary btn-sm" onclick="addTask()">
+                <i class="ti ti-plus"></i> Add Task
+              </button>
+            </div>
+            <div class="card-body" id="task-list">
+              <div class="task-item">
+                <input type="checkbox" class="task-cb" onchange="taskCheck(this)">
+                <div class="task-info">
+                  <div class="task-name">Submit GST Return – Client: Global Tech</div>
+                  <div class="task-meta">Due: 24th March &nbsp;|&nbsp; Assignee: Rahul M.</div>
+                </div>
+                <span class="priority-badge p-critical">CRITICAL</span>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-cb" onchange="taskCheck(this)">
+                <div class="task-info">
+                  <div class="task-name">Verify Tally Audit Logs for FY25</div>
+                  <div class="task-meta">Due: 26th March &nbsp;|&nbsp; Assignee: Priya S.</div>
+                </div>
+                <span class="priority-badge p-medium">MEDIUM</span>
+              </div>
+              <div class="task-item">
+                <input type="checkbox" class="task-cb" onchange="taskCheck(this)">
+                <div class="task-info">
+                  <div class="task-name">Onboard New Client – Bluefin Ventures</div>
+                  <div class="task-meta">Due: 28th March &nbsp;|&nbsp; Assignee: Admin</div>
+                </div>
+                <span class="priority-badge p-low">LOW</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Links -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">Quick Links</div></div>
+            <div class="card-body">
+              <div class="ql-grid">
+                <div class="ql-item" onclick="showToast('Opening Income Tax Portal...')">
+                  <i class="ti ti-building-bank"></i>Income Tax
+                </div>
+                <div class="ql-item" onclick="showToast('Opening GST Portal...')">
+                  <i class="ti ti-shopping-cart"></i>GST Portal
+                </div>
+                <div class="ql-item" onclick="showToast('Opening MCA21...')">
+                  <i class="ti ti-building"></i>MCA 21
+                </div>
+                <div class="ql-item" onclick="showToast('Opening Forms Vault...')">
+                  <i class="ti ti-file-description"></i>Forms Vault
+                </div>
+                <div class="ql-item" onclick="showToast('Opening Audit Tools...')">
+                  <i class="ti ti-tool"></i>Audit Tools
+                </div>
+                <div class="ql-item" onclick="showToast('Opening Client KYC...')">
+                  <i class="ti ti-id-badge"></i>Client KYC
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Invoice Calc -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">Live Invoice Calculator</div></div>
+            <div class="card-body">
+              <div class="calc-grid">
+                <div class="form-group" style="margin:0">
+                  <label>Subtotal (₹)</label>
+                  <input type="number" class="form-control" id="calc-sub" value="10000" oninput="updateCalc()">
+                </div>
+                <div class="form-group" style="margin:0">
+                  <label>GST (%)</label>
+                  <select class="form-control" id="calc-gst" onchange="updateCalc()">
+                    <option value="5">5%</option>
+                    <option value="12">12%</option>
+                    <option value="18" selected>18%</option>
+                    <option value="28">28%</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin:0">
+                  <label>Discount (₹)</label>
+                  <input type="number" class="form-control" id="calc-disc" value="500" oninput="updateCalc()">
+                </div>
+                <div class="total-box">
+                  <div class="total-label">Total Amount</div>
+                  <div class="total-val" id="calc-total">₹11,300</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Notes -->
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Quick Notes</div>
+              <button class="btn btn-outline btn-sm" onclick="addNote()"><i class="ti ti-plus"></i> Add Note</button>
+            </div>
+            <div class="card-body">
+              <div class="notes-grid" id="notes-container">
+                <div class="note-card note-amber">
+                  <div class="note-title">Meeting Notes: Zenith Inc</div>
+                  <div class="note-text">Discussed the upcoming internal audit schedule. They need support for fixed asset valuation by next Tuesday.</div>
+                  <div class="note-time">2 Hours Ago</div>
+                </div>
+                <div class="note-card note-blue">
+                  <div class="note-title">TDS Rates 2026</div>
+                  <div class="note-text">Check Section 194J(a) for technical services changes. Update the internal Excel tracker accordingly.</div>
+                  <div class="note-time">Yesterday</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div class="dash-right">
+
+          <!-- Calendar -->
+          <div class="card">
+            <div class="card-body">
+              <div class="mini-cal">
+                <div class="cal-header">
+                  <div class="cal-title" id="cal-month">March 2026</div>
+                  <div style="display:flex;gap:4px">
+                    <button class="cal-nav" onclick="changeMonth(-1)"><i class="ti ti-chevron-left"></i></button>
+                    <button class="cal-nav" onclick="changeMonth(1)"><i class="ti ti-chevron-right"></i></button>
+                  </div>
+                </div>
+                <div class="cal-grid" id="cal-grid"></div>
+              </div>
+              <div class="deadlines">
+                <div class="deadline-label">Upcoming Deadlines</div>
+                <div class="deadline-item">
+                  <div class="deadline-dot" style="background:var(--teal)"></div>
+                  <div><div class="d-name">ITR Filing – Client X</div><div class="d-time">Due Tomorrow, 10:00 AM</div></div>
+                </div>
+                <div class="deadline-item">
+                  <div class="deadline-dot" style="background:var(--red)"></div>
+                  <div><div class="d-name">TDS Payment Deadline</div><div class="d-time">March 15, EOD</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Team Metrics -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">Team Metrics</div></div>
+            <div class="card-body">
+              <div class="metric-bar">
+                <div class="metric-row"><span>Voucher Entry Speed</span><span style="font-weight:600">92%</span></div>
+                <div class="metric-track"><div class="metric-fill" style="width:92%"></div></div>
+              </div>
+              <div class="metric-bar">
+                <div class="metric-row"><span>Filing Accuracy</span><span style="font-weight:600">87%</span></div>
+                <div class="metric-track"><div class="metric-fill" style="width:87%;background:var(--blue)"></div></div>
+              </div>
+              <div class="metric-bar">
+                <div class="metric-row"><span>Client Response Rate</span><span style="font-weight:600">74%</span></div>
+                <div class="metric-track"><div class="metric-fill" style="width:74%;background:var(--amber)"></div></div>
+              </div>
+              <div style="margin-top:8px;">
+                <div style="font-size:11px;color:var(--text3);margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;">Task Completion Trend</div>
+                <div class="bar-chart">
+                  <div><div class="bar" style="height:38%"></div><div class="bar-label">Mon</div></div>
+                  <div><div class="bar" style="height:55%"></div><div class="bar-label">Tue</div></div>
+                  <div><div class="bar" style="height:72%"></div><div class="bar-label">Wed</div></div>
+                  <div><div class="bar active" style="height:90%"></div><div class="bar-label">Thu</div></div>
+                  <div><div class="bar" style="height:61%"></div><div class="bar-label">Fri</div></div>
+                  <div><div class="bar" style="height:45%"></div><div class="bar-label">Sat</div></div>
+                  <div><div class="bar" style="height:30%"></div><div class="bar-label">Sun</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Actions -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">Recent Actions</div></div>
+            <div class="card-body">
+              <div class="action-item">
+                <div class="action-icon sys"><i class="ti ti-cloud-upload"></i></div>
+                <div class="action-text">System uploaded <a class="action-link" href="#" onclick="return false">GST_Return_Feb.pdf</a></div>
+                <div class="action-time">10 min ago</div>
+              </div>
+              <div class="action-item">
+                <div class="action-icon usr"><i class="ti ti-user-plus"></i></div>
+                <div class="action-text">Rahul M. added new client <strong>Apex Corp</strong></div>
+                <div class="action-time">1 hr ago</div>
+              </div>
+              <div class="action-item">
+                <div class="action-icon err"><i class="ti ti-alert-circle"></i></div>
+                <div class="action-text">Payment failed for <strong>Invoice #882</strong></div>
+                <div class="action-time">3 hr ago</div>
+              </div>
+              <div class="action-item" style="margin-bottom:0">
+                <div class="action-icon sys" style="background:var(--green-light);color:var(--green)"><i class="ti ti-check"></i></div>
+                <div class="action-text">Priya S. completed filing for <strong>Nexus Analytics</strong></div>
+                <div class="action-time">Yesterday</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVOICES PAGE -->
+  <div id="page-invoices" class="page">
+    <div class="page-inner">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb"><span>Dashboard</span> / <span>Invoices</span></div>
+          <h1 class="page-title">All Invoices</h1>
+        </div>
+        <button class="btn btn-primary" onclick="navigate('create-invoice', null)">
+          <i class="ti ti-plus"></i> Create Invoice
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header" style="flex-wrap:wrap;gap:12px">
+          <div class="filter-bar">
+            <button class="filter-pill active" onclick="filterInvoices('all', this)">All Invoices</button>
+            <button class="filter-pill" onclick="filterInvoices('paid', this)">Paid</button>
+            <button class="filter-pill" onclick="filterInvoices('unpaid', this)">Unpaid</button>
+            <button class="filter-pill" onclick="filterInvoices('overdue', this)">Overdue</button>
+          </div>
+          <div style="display:flex;gap:8px;margin-left:auto">
+            <select class="form-control" style="height:34px;font-size:12px;width:140px">
+              <option>Last 30 Days</option>
+              <option>Last 60 Days</option>
+              <option>This Year</option>
+            </select>
+            <button class="btn btn-outline btn-sm"><i class="ti ti-adjustments-horizontal"></i></button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="inv-table">
+            <thead>
+              <tr>
+                <th class="cb-col"><input type="checkbox" id="select-all" onchange="toggleAll(this)"></th>
+                <th>Invoice #</th>
+                <th>Client Name</th>
+                <th>Issue Date</th>
+                <th>Due Date</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inv-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="pagination">
+          <span id="pag-info">Showing 1–8 of 24 invoices</span>
+          <div class="pag-btns" id="pag-btns"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE INVOICE PAGE -->
+  <div id="page-create-invoice" class="page">
+    <div class="page-inner">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb"><span>Dashboard</span> / <span>Invoices</span> / <span>New Draft</span></div>
+          <h1 class="page-title">Create New Invoice</h1>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline" onclick="showToast('Draft saved!')"><i class="ti ti-device-floppy"></i> Save Draft</button>
+          <button class="btn btn-primary" onclick="showToast('Invoice preview opened')"><i class="ti ti-eye"></i> Preview</button>
+        </div>
+      </div>
+
+      <div class="invoice-grid">
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          <!-- Client Details -->
+          <div class="section-card">
+            <div class="section-header">Client Details</div>
+            <div class="section-body">
+              <div class="form-group">
+                <label>Select Client</label>
+                <select class="form-control" id="inv-client" onchange="autofillClient(this)">
+                  <option value="">Search or select client...</option>
+                  <option value="Global Logistics Ltd.">Global Logistics Ltd.</option>
+                  <option value="Summit Cloud Services">Summit Cloud Services</option>
+                  <option value="Traxion Media Inc.">Traxion Media Inc.</option>
+                  <option value="Nexus Analytics">Nexus Analytics</option>
+                  <option value="Horizon Arch">Horizon Arch</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Billing Address</label>
+                <textarea class="form-control" id="inv-address" placeholder="Automated once client is selected..."></textarea>
+              </div>
+              <div class="form-group" style="margin:0">
+                <label>GST Number</label>
+                <input type="text" class="form-control" id="inv-gst" placeholder="e.g. 22AAAAA0000A1Z5">
+              </div>
+            </div>
+          </div>
+
+          <!-- Invoice Metadata -->
+          <div class="section-card">
+            <div class="section-header">Invoice Metadata</div>
+            <div class="section-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Invoice #</label>
+                  <input type="text" class="form-control" id="inv-num" value="INV-2024-001">
+                </div>
+                <div class="form-group">
+                  <label>Currency</label>
+                  <select class="form-control" id="inv-currency">
+                    <option>USD ($)</option>
+                    <option>INR (₹)</option>
+                    <option>EUR (€)</option>
+                    <option>GBP (£)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row" style="margin:0">
+                <div class="form-group" style="margin:0">
+                  <label>Issue Date</label>
+                  <input type="date" class="form-control">
+                </div>
+                <div class="form-group" style="margin:0">
+                  <label>Due Date</label>
+                  <input type="date" class="form-control">
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          <!-- Service Line Items -->
+          <div class="section-card">
+            <div class="section-header" style="display:flex;justify-content:space-between;align-items:center">
+              Service Line Items
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-outline btn-sm" onclick="addStdService()"><i class="ti ti-library"></i> Add Standard</button>
+                <button class="btn btn-teal btn-sm" onclick="addLineItem()"><i class="ti ti-plus"></i> Add Item</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="line-items-table">
+                <thead>
+                  <tr>
+                    <th>Service Type</th>
+                    <th>Description</th>
+                    <th>Qty</th>
+                    <th>Rate</th>
+                    <th>Amount</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="li-tbody">
+                  <tr data-row>
+                    <td><input class="li-input" type="text" value="Annual Audit" oninput="calcLine(this)"></td>
+                    <td><input class="li-input" type="text" value="FY 2023-24"></td>
+                    <td><input class="li-input" type="number" value="1" style="width:48px" oninput="calcLine(this)"></td>
+                    <td><input class="li-input" type="number" value="1200" style="width:72px" oninput="calcLine(this)"></td>
+                    <td class="li-amount amount-cell">$1,200.00</td>
+                    <td><button style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px" onclick="removeRow(this)"><i class="ti ti-trash"></i></button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Notes & Attachments -->
+            <div style="padding:16px 20px;border-top:1px solid var(--border)">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+                <div style="font-size:14px;font-weight:600">Notes & Attachments</div>
+              </div>
+              <div class="form-group">
+                <label>Internal Notes</label>
+                <textarea class="form-control" placeholder="Private notes for team..."></textarea>
+              </div>
+              <div class="upload-zone" onclick="showToast('File picker would open here')">
+                <div><i class="ti ti-file-upload"></i></div>
+                <div>Click or drag files to upload</div>
+                <div style="color:var(--text3);margin-top:3px">Max size: 10MB</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Summary sticks below on large, full-width -->
+      <div class="section-card" style="margin-top:16px">
+        <div style="display:grid;grid-template-columns:1fr auto;align-items:start">
+          <div style="padding:20px;border-right:1px solid var(--border)">
+            <div style="font-size:13px;color:var(--text2);margin-bottom:6px">Invoice summary will appear here. Add line items above to calculate totals automatically.</div>
+          </div>
+          <div class="summary-box" style="min-width:280px">
+            <div class="summary-row"><span>Subtotal</span><span class="amount-cell" id="s-sub">$1,200.00</span></div>
+            <div class="summary-row">
+              <div style="display:flex;align-items:center;gap:8px">
+                <span>Tax</span>
+                <span class="stat-tag tag-blue" style="font-size:10px">GST 18%</span>
+              </div>
+              <span class="amount-cell" id="s-tax">$216.00</span>
+            </div>
+            <div class="summary-row">
+              <span>Discount</span>
+              <div class="discount-input-wrap">
+                <input type="number" value="0" id="disc-pct" onchange="updateSummary()" style="width:48px">
+                <span>%</span>
+                <span class="amount-cell" id="s-disc" style="color:var(--red);margin-left:8px">-$0.00</span>
+              </div>
+            </div>
+            <div class="summary-row total">
+              <span>Total Amount</span>
+              <span class="amount-cell" id="s-total">$1,416.00</span>
+            </div>
+            <button class="btn btn-primary" style="width:100%;margin-top:14px;justify-content:center" onclick="generateInvoice()">
+              <i class="ti ti-send"></i> Generate & Email Invoice
+            </button>
+            <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:8px">This action will finalize the invoice and assign a permanent ID.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLIENTS PAGE -->
+  <div id="page-clients" class="page">
+    <div class="page-inner">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb"><span>Dashboard</span> / <span>Clients</span></div>
+          <h1 class="page-title">Clients</h1>
+        </div>
+        <button class="btn btn-primary" onclick="showToast('Add Client form coming soon')">
+          <i class="ti ti-plus"></i> Add Client
+        </button>
+      </div>
+      <div class="client-grid" id="client-grid"></div>
+    </div>
+  </div>
+
+  <!-- REPORTS PAGE -->
+  <div id="page-reports" class="page">
+    <div class="page-inner">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb"><span>Dashboard</span> / <span>Reports</span></div>
+          <h1 class="page-title">Reports</h1>
+        </div>
+      </div>
+      <div class="report-grid">
+        <div class="report-card" onclick="showToast('GST Report loading...')">
+          <div class="report-icon" style="background:var(--teal-light);color:var(--teal)"><i class="ti ti-percentage"></i></div>
+          <div class="report-name">GST Summary Report</div>
+          <div class="report-desc">Monthly and quarterly GST filing summary with GSTR-1 and GSTR-3B breakdowns.</div>
+        </div>
+        <div class="report-card" onclick="showToast('TDS Report loading...')">
+          <div class="report-icon" style="background:var(--blue-light);color:var(--blue)"><i class="ti ti-report-money"></i></div>
+          <div class="report-name">TDS Deduction Report</div>
+          <div class="report-desc">TDS deducted, deposited, and pending filings by client and section.</div>
+        </div>
+        <div class="report-card" onclick="showToast('P&L Report loading...')">
+          <div class="report-icon" style="background:var(--green-light);color:var(--green)"><i class="ti ti-chart-line"></i></div>
+          <div class="report-name">Profit & Loss Statement</div>
+          <div class="report-desc">Income vs expense analysis for selected financial period across all clients.</div>
+        </div>
+        <div class="report-card" onclick="showToast('AR Aging loading...')">
+          <div class="report-icon" style="background:var(--red-light);color:var(--red)"><i class="ti ti-clock-exclamation"></i></div>
+          <div class="report-name">Accounts Receivable Aging</div>
+          <div class="report-desc">Outstanding invoices grouped by age: 0–30, 31–60, 61–90, 90+ days.</div>
+        </div>
+        <div class="report-card" onclick="showToast('Balance Sheet loading...')">
+          <div class="report-icon" style="background:var(--amber-light);color:var(--amber)"><i class="ti ti-scale"></i></div>
+          <div class="report-name">Balance Sheet</div>
+          <div class="report-desc">Assets, liabilities, and equity overview as of end of selected period.</div>
+        </div>
+        <div class="report-card" onclick="showToast('Client Report loading...')">
+          <div class="report-icon" style="background:#f3e8ff;color:#7c3aed"><i class="ti ti-users"></i></div>
+          <div class="report-name">Client Billing Report</div>
+          <div class="report-desc">Revenue breakdown per client with invoice history and payment status.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS PAGE -->
+  <div id="page-settings" class="page">
+    <div class="page-inner">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb"><span>Dashboard</span> / <span>Settings</span></div>
+          <h1 class="page-title">Settings</h1>
+        </div>
+      </div>
+      <div class="settings-layout">
+        <div class="settings-nav">
+          <div class="settings-nav-item active" onclick="settingsTab(this)"><i class="ti ti-bell"></i> Notifications</div>
+          <div class="settings-nav-item" onclick="settingsTab(this)"><i class="ti ti-shield"></i> Security</div>
+          <div class="settings-nav-item" onclick="settingsTab(this)"><i class="ti ti-building"></i> Firm Profile</div>
+          <div class="settings-nav-item" onclick="settingsTab(this)"><i class="ti ti-users"></i> Team</div>
+          <div class="settings-nav-item" onclick="settingsTab(this)"><i class="ti ti-receipt"></i> Billing</div>
+        </div>
+        <div class="settings-section">
+          <h2>Notification Preferences</h2>
+          <div class="toggle-row">
+            <div class="toggle-info"><h4>Email Alerts</h4><p>Receive email notifications for overdue invoices and filing deadlines</p></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><h4>TDS Filing Reminders</h4><p>Get reminded 48 hours before TDS payment due dates</p></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><h4>GST Return Alerts</h4><p>Notifications for upcoming GST return filing windows</p></div>
+            <label class="toggle"><input type="checkbox" checked><span class="toggle-track"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><h4>Client Payment Updates</h4><p>Notify when a client makes or misses a payment</p></div>
+            <label class="toggle"><input type="checkbox"><span class="toggle-track"></span></label>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info"><h4>Team Activity Feed</h4><p>Daily digest of team actions and completed tasks</p></div>
+            <label class="toggle"><input type="checkbox"><span class="toggle-track"></span></label>
+          </div>
+          <div style="margin-top:20px">
+            <button class="btn btn-primary" onclick="showToast('Settings saved successfully!')">Save Preferences</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE PAGE -->
+  <div id="page-profile" class="page">
+    <div class="page-inner">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb"><span>Dashboard</span> / <span>Profile</span></div>
+          <h1 class="page-title">Profile</h1>
+        </div>
+        <button class="btn btn-primary" onclick="showToast('Profile updated!')"><i class="ti ti-device-floppy"></i> Save Changes</button>
+      </div>
+      <div style="display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;max-width:680px">
+        <div class="card" style="width:200px">
+          <div class="card-body" style="text-align:center">
+            <div class="avatar" style="width:80px;height:80px;font-size:28px;margin:0 auto 12px;background:var(--teal)">CA</div>
+            <div style="font-weight:600;font-size:15px">CA Roberts</div>
+            <div style="font-size:12px;color:var(--text2);margin-top:3px">Senior Auditor</div>
+            <button class="btn btn-outline btn-sm" style="margin-top:12px;width:100%" onclick="showToast('Upload photo clicked')"><i class="ti ti-camera"></i> Change Photo</button>
+          </div>
+        </div>
+        <div class="section-card">
+          <div class="section-header">Personal Information</div>
+          <div class="section-body">
+            <div class="form-row">
+              <div class="form-group"><label>First Name</label><input class="form-control" value="CA"></div>
+              <div class="form-group"><label>Last Name</label><input class="form-control" value="Roberts"></div>
+            </div>
+            <div class="form-group"><label>Email</label><input class="form-control" type="email" value="ca.roberts@officemanager.io"></div>
+            <div class="form-group"><label>Phone</label><input class="form-control" value="+91 98765 43210"></div>
+            <div class="form-group" style="margin:0"><label>Role</label><input class="form-control" value="Senior Auditor" readonly style="background:var(--bg)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+/* ─── Navigation ─── */
+function navigate(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const el = document.getElementById('page-' + page);
+  if (el) el.classList.add('active');
+  if (btn) btn.classList.add('active');
+  closeSidebar();
+  window.scrollTo(0,0);
+}
+
+/* ─── Sidebar (mobile) ─── */
+function toggleSidebar() {
+  const s = document.getElementById('sidebar');
+  const o = document.getElementById('overlay');
+  s.classList.toggle('open');
+  o.classList.toggle('active');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('overlay').classList.remove('active');
+}
+
+/* ─── Toast ─── */
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ─── Live Calculator ─── */
+function updateCalc() {
+  const sub = parseFloat(document.getElementById('calc-sub').value) || 0;
+  const gst = parseFloat(document.getElementById('calc-gst').value) || 0;
+  const disc = parseFloat(document.getElementById('calc-disc').value) || 0;
+  const total = sub + (sub * gst / 100) - disc;
+  document.getElementById('calc-total').textContent = '₹' + Math.max(0, total).toLocaleString('en-IN');
+}
+
+/* ─── Tasks ─── */
+function taskCheck(cb) {
+  const row = cb.closest('.task-item');
+  row.style.opacity = cb.checked ? '0.45' : '1';
+  if (cb.checked) showToast('Task marked complete!');
+}
+function addTask() {
+  const name = prompt('Task name:');
+  if (!name) return;
+  const list = document.getElementById('task-list');
+  const div = document.createElement('div');
+  div.className = 'task-item';
+  div.innerHTML = `<input type="checkbox" class="task-cb" onchange="taskCheck(this)">
+    <div class="task-info"><div class="task-name">${name}</div><div class="task-meta">Due: TBD &nbsp;|&nbsp; Assignee: Admin</div></div>
+    <span class="priority-badge p-low">LOW</span>`;
+  list.appendChild(div);
+  showToast('Task added!');
+}
+
+/* ─── Notes ─── */
+function addNote() {
+  const title = prompt('Note title:');
+  if (!title) return;
+  const txt = prompt('Note content:') || '';
+  const container = document.getElementById('notes-container');
+  const div = document.createElement('div');
+  div.className = 'note-card note-blue';
+  div.innerHTML = `<div class="note-title">${title}</div><div class="note-text">${txt}</div><div class="note-time">Just Now</div>`;
+  container.appendChild(div);
+  showToast('Note added!');
+}
+
+/* ─── Calendar ─── */
+let calDate = new Date(2026, 2, 4);
+function renderCal() {
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-month').textContent = months[calDate.getMonth()] + ' ' + calDate.getFullYear();
+  const grid = document.getElementById('cal-grid');
+  const days = ['S','M','T','W','T','F','S'];
+  let html = days.map(d => `<div class="cal-day-name">${d}</div>`).join('');
+  const first = new Date(calDate.getFullYear(), calDate.getMonth(), 1).getDay();
+  const total = new Date(calDate.getFullYear(), calDate.getMonth()+1, 0).getDate();
+  const prevTotal = new Date(calDate.getFullYear(), calDate.getMonth(), 0).getDate();
+  for (let i = first-1; i >= 0; i--) html += `<div class="cal-day muted">${prevTotal-i}</div>`;
+  const events = [7, 15, 24];
+  for (let d = 1; d <= total; d++) {
+    const isToday = d === calDate.getDate();
+    const hasEvent = events.includes(d);
+    html += `<div class="cal-day${isToday?' today':''}${hasEvent&&!isToday?' has-event':''}">${d}</div>`;
+  }
+  const rem = 42 - first - total + 1;
+  for (let i = 1; i <= rem && i <= 14; i++) html += `<div class="cal-day muted">${i}</div>`;
+  grid.innerHTML = html;
+}
+function changeMonth(dir) { calDate.setMonth(calDate.getMonth()+dir); renderCal(); }
+renderCal();
+
+/* ─── Invoices Data ─── */
+const COLORS = ['teal','blue','amber','green','red'];
+const allInvoices = [
+  {id:'INV-2023-0842',client:'Global Logistics Ltd.',issue:'Oct 12, 2023',due:'Nov 12, 2023',amount:'$4,250.00',status:'paid'},
+  {id:'INV-2023-0839',client:'Summit Cloud Services',issue:'Oct 05, 2023',due:'Nov 05, 2023',amount:'$1,890.00',status:'overdue'},
+  {id:'INV-2023-0845',client:'Traxion Media Inc.',issue:'Oct 20, 2023',due:'Nov 20, 2023',amount:'$12,400.00',status:'unpaid'},
+  {id:'INV-2023-0846',client:'Nexus Analytics',issue:'Oct 22, 2023',due:'Nov 22, 2023',amount:'$2,100.00',status:'paid'},
+  {id:'INV-2023-0821',client:'Horizon Arch',issue:'Sep 15, 2023',due:'Oct 15, 2023',amount:'$8,550.00',status:'overdue'},
+  {id:'INV-2023-0850',client:'Evergreen Ventures',issue:'Oct 28, 2023',due:'Nov 28, 2023',amount:'$3,420.00',status:'unpaid'},
+  {id:'INV-2023-0851',client:'Blue Mountain Co.',issue:'Oct 29, 2023',due:'Nov 29, 2023',amount:'$950.00',status:'paid'},
+  {id:'INV-2023-0855',client:'Origin Retail',issue:'Nov 01, 2023',due:'Dec 01, 2023',amount:'$5,600.00',status:'unpaid'},
+  {id:'INV-2023-0860',client:'Apex Corp',issue:'Nov 05, 2023',due:'Dec 05, 2023',amount:'$3,200.00',status:'paid'},
+  {id:'INV-2023-0862',client:'TechBridge Ltd.',issue:'Nov 08, 2023',due:'Dec 08, 2023',amount:'$7,800.00',status:'unpaid'},
+  {id:'INV-2023-0865',client:'Silver Oak Co.',issue:'Nov 10, 2023',due:'Dec 10, 2023',amount:'$1,450.00',status:'overdue'},
+  {id:'INV-2023-0870',client:'BrightPath Solutions',issue:'Nov 14, 2023',due:'Dec 14, 2023',amount:'$9,900.00',status:'paid'},
+  {id:'INV-2023-0875',client:'Delta Infratech',issue:'Nov 18, 2023',due:'Dec 18, 2023',amount:'$2,700.00',status:'unpaid'},
+  {id:'INV-2023-0878',client:'Optima Retail',issue:'Nov 20, 2023',due:'Dec 20, 2023',amount:'$4,100.00',status:'paid'},
+  {id:'INV-2023-0880',client:'Cornerstone Labs',issue:'Nov 22, 2023',due:'Dec 22, 2023',amount:'$6,300.00',status:'overdue'},
+  {id:'INV-2023-0882',client:'PrimeEdge Inc.',issue:'Nov 25, 2023',due:'Dec 25, 2023',amount:'$11,200.00',status:'unpaid'},
+  {id:'INV-2023-0885',client:'Vertex Capital',issue:'Nov 28, 2023',due:'Dec 28, 2023',amount:'$3,900.00',status:'paid'},
+  {id:'INV-2023-0888',client:'Falcon Systems',issue:'Dec 01, 2023',due:'Jan 01, 2024',amount:'$5,150.00',status:'unpaid'},
+  {id:'INV-2023-0890',client:'Glacier Finance',issue:'Dec 04, 2023',due:'Jan 04, 2024',amount:'$8,600.00',status:'paid'},
+  {id:'INV-2023-0892',client:'Summit Peak Ltd.',issue:'Dec 07, 2023',due:'Jan 07, 2024',amount:'$2,450.00',status:'overdue'},
+  {id:'INV-2023-0895',client:'NovaTech Solutions',issue:'Dec 10, 2023',due:'Jan 10, 2024',amount:'$7,200.00',status:'paid'},
+  {id:'INV-2023-0898',client:'Aura Consulting',issue:'Dec 14, 2023',due:'Jan 14, 2024',amount:'$4,800.00',status:'unpaid'},
+  {id:'INV-2023-0900',client:'Meridian Exports',issue:'Dec 18, 2023',due:'Jan 18, 2024',amount:'$13,500.00',status:'paid'},
+  {id:'INV-2023-0902',client:'BlueWave Corp',issue:'Dec 22, 2023',due:'Jan 22, 2024',amount:'$6,700.00',status:'unpaid'}
+];
+
+let currentFilter = 'all';
+let currentPage = 1;
+const PER_PAGE = 8;
+
+function statusClass(s) {
+  return s === 'paid' ? 's-paid' : s === 'unpaid' ? 's-unpaid' : 's-overdue';
+}
+function statusLabel(s) {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function initials(name) { return name.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase().slice(0,2); }
+function avatarColor(name) { return COLORS[name.charCodeAt(0) % COLORS.length]; }
+
+function renderInvoices() {
+  const filtered = currentFilter === 'all' ? allInvoices : allInvoices.filter(i => i.status === currentFilter);
+  const total = filtered.length;
+  const pages = Math.ceil(total / PER_PAGE);
+  const start = (currentPage-1)*PER_PAGE;
+  const slice = filtered.slice(start, start+PER_PAGE);
+
+  document.getElementById('pag-info').textContent = `Showing ${start+1}–${Math.min(start+PER_PAGE,total)} of ${total} invoices`;
+
+  const tbody = document.getElementById('inv-tbody');
+  tbody.innerHTML = slice.map((inv, i) => `
+    <tr>
+      <td class="cb-col"><input type="checkbox"></td>
+      <td style="font-family:'DM Mono',monospace;font-size:12px;color:var(--text2)">${inv.id}</td>
+      <td>
+        <div class="client-cell">
+          <div class="avatar sm ${avatarColor(inv.client)}">${initials(inv.client)}</div>
+          <span style="font-weight:500">${inv.client}</span>
+        </div>
+      </td>
+      <td style="color:var(--text2)">${inv.issue}</td>
+      <td style="color:var(--text2)">${inv.due}</td>
+      <td class="amount-cell">${inv.amount}</td>
+      <td><span class="status-pill ${statusClass(inv.status)}"><span class="status-dot"></span>${statusLabel(inv.status)}</span></td>
+      <td>
+        <div style="display:flex;gap:4px">
+          <button class="icon-btn" style="width:28px;height:28px;font-size:14px" onclick="showToast('Opening invoice...')"><i class="ti ti-eye"></i></button>
+          <button class="icon-btn" style="width:28px;height:28px;font-size:14px" onclick="showToast('Editing invoice...')"><i class="ti ti-edit"></i></button>
+        </div>
+      </td>
+    </tr>`).join('');
+
+  const pagBtns = document.getElementById('pag-btns');
+  let pagHtml = `<button class="pag-btn" onclick="changePage(${currentPage-1})" ${currentPage===1?'disabled':''} style="opacity:${currentPage===1?0.4:1}"><i class="ti ti-chevron-left" style="font-size:13px"></i></button>`;
+  for (let p = 1; p <= pages; p++) {
+    pagHtml += `<button class="pag-btn${p===currentPage?' active':''}" onclick="changePage(${p})">${p}</button>`;
+  }
+  pagHtml += `<button class="pag-btn" onclick="changePage(${currentPage+1})" ${currentPage===pages?'disabled':''} style="opacity:${currentPage===pages?0.4:1}"><i class="ti ti-chevron-right" style="font-size:13px"></i></button>`;
+  pagBtns.innerHTML = pagHtml;
+}
+
+function filterInvoices(filter, btn) {
+  currentFilter = filter;
+  currentPage = 1;
+  document.querySelectorAll('.filter-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderInvoices();
+}
+function changePage(p) {
+  const filtered = currentFilter === 'all' ? allInvoices : allInvoices.filter(i => i.status === currentFilter);
+  const pages = Math.ceil(filtered.length / PER_PAGE);
+  if (p < 1 || p > pages) return;
+  currentPage = p;
+  renderInvoices();
+}
+function toggleAll(cb) {
+  document.querySelectorAll('#inv-tbody input[type=checkbox]').forEach(c => c.checked = cb.checked);
+}
+renderInvoices();
+
+/* ─── Create Invoice ─── */
+const clientData = {
+  'Global Logistics Ltd.': { address: '14 Cargo Road, Mumbai 400001', gst: '27AAACG1234F1Z5' },
+  'Summit Cloud Services': { address: '8th Floor, Summit Tower, Bengaluru 560001', gst: '29AAACS5678K1Z3' },
+  'Traxion Media Inc.': { address: '22 Media Lane, Delhi 110001', gst: '07AAACT9012M1Z1' },
+  'Nexus Analytics': { address: '5 Tech Park, Hyderabad 500081', gst: '36AAACN3456P1Z9' },
+  'Horizon Arch': { address: '100 Design Hub, Pune 411001', gst: '27AAACH7890Q1Z7' },
+};
+function autofillClient(sel) {
+  const d = clientData[sel.value];
+  if (d) {
+    document.getElementById('inv-address').value = d.address;
+    document.getElementById('inv-gst').value = d.gst;
+    showToast('Client details loaded!');
+  } else {
+    document.getElementById('inv-address').value = '';
+    document.getElementById('inv-gst').value = '';
+  }
+}
+
+function calcLine(input) {
+  const row = input.closest('tr[data-row]');
+  const cells = row.querySelectorAll('input');
+  const qty = parseFloat(cells[2]?.value) || 0;
+  const rate = parseFloat(cells[3]?.value) || 0;
+  const amt = qty * rate;
+  row.querySelector('.li-amount').textContent = '$' + amt.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  updateSummary();
+}
+
+function updateSummary() {
+  let sub = 0;
+  document.querySelectorAll('#li-tbody tr[data-row]').forEach(row => {
+    const cells = row.querySelectorAll('input');
+    sub += (parseFloat(cells[2]?.value)||0) * (parseFloat(cells[3]?.value)||0);
+  });
+  const tax = sub * 0.18;
+  const discPct = parseFloat(document.getElementById('disc-pct').value)||0;
+  const disc = (sub + tax) * discPct / 100;
+  const total = sub + tax - disc;
+  document.getElementById('s-sub').textContent = '$' + sub.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  document.getElementById('s-tax').textContent = '$' + tax.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  document.getElementById('s-disc').textContent = '-$' + disc.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  document.getElementById('s-total').textContent = '$' + total.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+}
+
+function addLineItem() {
+  const tbody = document.getElementById('li-tbody');
+  const tr = document.createElement('tr');
+  tr.setAttribute('data-row','');
+  tr.innerHTML = `<td><input class="li-input" type="text" placeholder="Service name" oninput="calcLine(this)"></td>
+    <td><input class="li-input" type="text" placeholder="Description"></td>
+    <td><input class="li-input" type="number" value="1" style="width:48px" oninput="calcLine(this)"></td>
+    <td><input class="li-input" type="number" value="0" style="width:72px" oninput="calcLine(this)"></td>
+    <td class="li-amount amount-cell">$0.00</td>
+    <td><button style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:16px" onclick="removeRow(this)"><i class="ti ti-trash"></i></button></td>`;
+  tbody.appendChild(tr);
+}
+function removeRow(btn) {
+  btn.closest('tr').remove();
+  updateSummary();
+}
+function addStdService() {
+  const services = ['Annual Audit - ₹12,000', 'GST Filing - ₹3,500', 'TDS Return - ₹2,000', 'Balance Sheet - ₹8,000'];
+  showToast('Standard service: ' + services[Math.floor(Math.random()*services.length)]);
+}
+function generateInvoice() {
+  const num = document.getElementById('inv-num').value;
+  const client = document.getElementById('inv-client').value || 'Client';
+  showToast(`Invoice ${num} generated for ${client}!`);
+  setTimeout(() => navigate('invoices', null), 1000);
+}
+
+/* ─── Clients Data ─── */
+const clients = [
+  { name: 'Global Logistics Ltd.', type: 'Corporate', invoices: 12, paid: '$48,200', pending: '$4,250', color: 'teal' },
+  { name: 'Summit Cloud Services', type: 'Startup', invoices: 7, paid: '$23,100', pending: '$1,890', color: 'blue' },
+  { name: 'Traxion Media Inc.', type: 'Media', invoices: 9, paid: '$68,400', pending: '$12,400', color: 'amber' },
+  { name: 'Nexus Analytics', type: 'Tech', invoices: 5, paid: '$10,500', pending: '$0', color: 'green' },
+  { name: 'Horizon Arch', type: 'Architecture', invoices: 8, paid: '$34,200', pending: '$8,550', color: 'red' },
+  { name: 'Evergreen Ventures', type: 'Investment', invoices: 4, paid: '$17,800', pending: '$3,420', color: 'teal' },
+  { name: 'Blue Mountain Co.', type: 'Retail', invoices: 6, paid: '$9,700', pending: '$0', color: 'blue' },
+  { name: 'Origin Retail', type: 'Retail', invoices: 3, paid: '$12,400', pending: '$5,600', color: 'amber' },
+];
+function renderClients() {
+  document.getElementById('client-grid').innerHTML = clients.map(c => `
+    <div class="client-card" onclick="showToast('Opening ${c.name} profile...')">
+      <div class="client-card-top">
+        <div class="avatar ${c.color}" style="width:42px;height:42px;font-size:14px">${initials(c.name)}</div>
+        <div class="client-card-info">
+          <h3>${c.name}</h3>
+          <p>${c.type}</p>
+        </div>
+      </div>
+      <div class="client-stats">
+        <div class="client-stat">
+          <div class="client-stat-val">${c.invoices}</div>
+          <div class="client-stat-key">Invoices</div>
+        </div>
+        <div class="client-stat">
+          <div class="client-stat-val" style="color:var(--green)">${c.paid}</div>
+          <div class="client-stat-key">Total Paid</div>
+        </div>
+        <div class="client-stat" style="grid-column:1/-1">
+          <div class="client-stat-val" style="color:${c.pending==='$0'?'var(--green)':'var(--red)'}">${c.pending}</div>
+          <div class="client-stat-key">Outstanding</div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+renderClients();
+
+/* ─── Settings Tabs ─── */
+function settingsTab(el) {
+  document.querySelectorAll('.settings-nav-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  showToast(el.textContent.trim() + ' settings');
+}
+
+/* ─── Global Search ─── */
+document.getElementById('global-search').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.value.trim()) {
+    showToast('Searching for: "' + e.target.value.trim() + '"');
+  }
+});
+
+/* ─── Set nav active on load ─── */
+document.querySelectorAll('.nav-item').forEach(btn => {
+  btn.setAttribute('data-page', btn.textContent.trim().toLowerCase().replace(/\s+/g,'-'));
+});
+</script>
+</body>
+</html>
